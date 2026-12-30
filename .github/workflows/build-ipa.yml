@@ -1,0 +1,21 @@
+name: iOS Wrapper
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract public wrapper
+        run: |
+          echo '99e885c596e61bf665799242218eb6c98e836cc03e011a269b641ddbc7cc2b38  BallisticGel-iOS-wrapper.zip' | shasum -a 256 -c -
+          unzip -q BallisticGel-iOS-wrapper.zip -d wrapper
+      - name: Build unsigned wrapper
+        working-directory: wrapper
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BallisticGel-wrapper-unsigned
+          path: wrapper/build/BallisticGel.ipa
+          if-no-files-found: error
